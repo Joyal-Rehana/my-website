@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Ministry Archive | Libuna Joe</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=IM+Fell+English+SC&family=Pinyon+Script&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #FFD700;
+            --parchment: #c4b494;
+            --ink: #2c241e;
+        }
+
+        body, html { margin: 0; padding: 0; height: 100%; background: #000; overflow: hidden; cursor: none; font-family: 'IM Fell English SC', serif; }
+        #glitter-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 10000; }
+
+        /* --- STAGES --- */
+        .scene { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; transition: 1.2s ease-in-out; flex-direction: column; }
+        .hidden { display: none !important; }
+        .fade-out { opacity: 0; transform: scale(1.1) blur(20px); pointer-events: none; }
+
+        /* --- STAGE 1: DOORS & RUNNING LION --- */
+        #door-scene { z-index: 3000; background: #050505; perspective: 2000px; }
+        .lion-spirit { position: absolute; width: 300px; opacity: 0.15; animation: lionRun 10s linear infinite; filter: drop-shadow(0 0 15px var(--gold)); }
+        @keyframes lionRun { from { left: -350px; } to { left: 110%; } }
+        
+        .door { width: 50%; height: 100%; background: #111 url('https://www.transparenttextures.com/patterns/dark-wood.png'); border: 8px solid #000; transition: 2.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        .door-left { border-right: 4px solid #1a1a1a; transform-origin: left; }
+        .door-right { border-left: 4px solid #1a1a1a; transform-origin: right; }
+        .door-open .door-left { transform: rotateY(-110deg); }
+        .door-open .door-right { transform: rotateY(110deg); }
+        
+        .wand-input { background: transparent; border: none; border-bottom: 3px solid var(--gold); color: var(--gold); font-family: 'Cinzel Decorative'; font-size: 2.5rem; text-align: center; outline: none; width: 400px; text-shadow: 0 0 15px var(--gold); z-index: 100; transition: 0.5s; }
+
+        /* --- STAGE 2: REVELIO PAGE --- */
+        #revelio-scene { z-index: 2500; background: #000; display: none; }
+
+        /* --- STAGE 3: NEWSPAPER (WANTED) --- */
+        #news-scene { z-index: 2000; display: none; background: #000; }
+        .newspaper { 
+            width: 850px; height: 90vh; background: var(--parchment) url('https://www.transparenttextures.com/patterns/paper-fibers.png');
+            padding: 40px; border: 15px solid #222; transform: translateY(100vh) rotate(5deg);
+            transition: 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); color: var(--ink);
+            box-shadow: 0 0 100px rgba(0,0,0,0.8); overflow-y: auto;
+        }
+        .newspaper.active { transform: translateY(0) rotate(0); }
+        .wanted-header { background: var(--ink); color: var(--parchment); padding: 10px; text-align: center; font-family: 'Cinzel Decorative'; font-size: 2.5rem; letter-spacing: 15px; margin: 20px 0; }
+        .news-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 20px; }
+        .photo-frame { border: 5px solid var(--ink); position: relative; overflow: hidden; height: 320px; filter: sepia(1); transition: 0.5s; }
+        .photo-frame:hover { filter: sepia(0.5) contrast(1.2); }
+
+        /* --- STAGE 4: BLACK BUTTON PAGE --- */
+        #button-page { z-index: 1800; display: none; background: #000; }
+        .obsidian-btn { background: #000; color: var(--gold); border: 2px solid var(--gold); padding: 25px 50px; font-family: 'Cinzel Decorative'; font-size: 1.5rem; cursor: pointer; transition: 0.4s; letter-spacing: 5px; box-shadow: 0 0 20px rgba(255, 215, 0, 0.2); }
+        .obsidian-btn:hover { background: var(--gold); color: #000; box-shadow: 0 0 50px var(--gold); transform: scale(1.05); }
+
+        /* --- STAGE 5: PUZZLE --- */
+        #puzzle-scene { z-index: 1500; display: none; color: var(--gold); background: #000; }
+        .p-letter { width: 70px; height: 70px; border: 2px solid var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.8rem; transition: 0.3s; }
+        .p-letter:hover { transform: scale(1.1); background: rgba(255,215,0,0.1); }
+        .correct-node { background: var(--gold) !important; color: #000; }
+
+        /* --- STAGE 6: COUNTDOWN --- */
+        #countdown-scene { z-index: 4000; display: none; background: #000; }
+        .count-num { font-family: 'Cinzel Decorative'; font-size: 18rem; color: var(--gold); opacity: 0; position: absolute; }
+        .pop-anim { animation: countPop 1s forwards; }
+        @keyframes countPop { 0% { opacity: 0; transform: scale(0.5); filter: blur(10px); } 50% { opacity: 1; transform: scale(1.1); filter: blur(0); } 100% { opacity: 0; transform: scale(1.5); filter: blur(20px); } }
+
+        /* --- STAGE 7: FINAL REVEAL --- */
+        #final-scene { z-index: 1000; display: none; background: radial-gradient(circle, #200, #000); opacity: 0; transition: 2s; }
+        .profile-aura { width: 240px; height: 240px; border-radius: 50%; border: 5px solid var(--gold); overflow: hidden; margin: 0 30px; filter: sepia(0.4) saturate(2) drop-shadow(0 0 35px var(--gold)); animation: float 6s infinite ease-in-out; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+    </style>
+</head>
+<body>
+
+<canvas id="glitter-canvas"></canvas>
+
+<div id="door-scene" class="scene">
+    <img src="https://www.freeiconspng.com/uploads/lion-png-icon-2.png" class="lion-spirit">
+    <h2 style="color:var(--gold); font-family:'Cinzel Decorative'; letter-spacing: 5px; margin-bottom: 20px;">I. OPEN THE GATE</h2>
+    <input type="text" class="wand-input" id="input-alohomora" placeholder="Type ALOHOMORA" autocomplete="off">
+    <div style="display:flex; position:absolute; inset:0; pointer-events:none;">
+        <div class="door door-left"></div><div class="door door-right"></div>
+    </div>
+</div>
+
+<div id="revelio-scene" class="scene">
+    <h2 style="color:var(--gold); font-family:'Cinzel Decorative'; letter-spacing: 10px; margin-bottom: 20px;">II. CAST REVELIO</h2>
+    <input type="text" class="wand-input" id="input-revelio" placeholder="..." autocomplete="off">
+</div>
+
+<div id="news-scene" class="scene">
+    <div class="newspaper" id="paper">
+        <div style="text-align:center; border-bottom: 5px double var(--ink); padding-bottom: 10px;">
+            <h1 style="font-family:'Cinzel Decorative'; font-size: 3rem; margin:0;">The Daily Prophet</h1>
+            <p style="letter-spacing: 8px; font-size: 0.8rem;">LATE NIGHT EXTRA • MINISTRY OF MAGIC</p>
+        </div>
+        <div class="wanted-header">WANTED</div>
+        <div class="news-cols">
+            <div>
+                <div class="photo-frame">
+                    <img src="stick.jpeg" class="img-fluid" style="width:100%; height:150%; object-fit:cover;">
+                </div>
+                <h3 style="text-align:center; letter-spacing: 4px; border: 2px solid var(--ink); margin-top: 10px;">LIBUNA JOE</h3>
+                <p style="font-size: 0.8rem; text-align: center; margin-top: 5px;">Aged 25. Known for extraordinary magical charisma and leading a group of loyal allies.</p>
+            </div>
+            <div style="font-size: 0.9rem; line-height: 1.4;">
+                <h2 style="font-family:'Cinzel Decorative';">CRIME: BEING TOO MAGICAL</h2>
+                <p>The Ministry has identified Libuna Joe as the source of a massive birthday disturbance. "The magic levels are off the charts," says the Minister.</p>
+                <hr style="border: 0.5px solid var(--ink);">
+                <h3>LATEST BREAKING NEWS</h3>
+                <p>• Dragon reserves report happy roars.<br>• Owl post system crashed by birthday cards.<br>• <b>Joyal</b> and <b>Jeshma Lincy</b> cited as accomplices.</p>
+                <button class="obsidian-btn" style="padding: 15px 30px; font-size: 1rem; margin-top: 20px;" onclick="goToButtonPage()">NEXT CHAPTER</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="button-page" class="scene">
+    <h2 style="color:var(--gold); font-family:'Cinzel Decorative'; margin-bottom: 50px; letter-spacing: 8px;">UNSEAL THE REVEAL</h2>
+    <button class="obsidian-btn" onclick="goToPuzzle()">REVEAL US</button>
+</div>
+
+<div id="puzzle-scene" class="scene">
+    <h1 style="font-family:'Cinzel Decorative'; margin-bottom: 40px; letter-spacing: 5px;">SPELL HER NAME</h1>
+    <div id="p-grid" style="display:flex; gap: 20px;"></div>
+    <h2 id="p-status" style="margin-top: 50px; letter-spacing: 15px; font-size: 2.5rem;">_ _ _ _ _ _</h2>
+</div>
+
+<div id="countdown-scene" class="scene">
+    <div id="c3" class="count-num">3</div>
+    <div id="c2" class="count-num">2</div>
+    <div id="c1" class="count-num">1</div>
+</div>
+
+<div id="final-scene" class="scene">
+    <h1 style="color:var(--gold); font-family:'Cinzel Decorative'; font-size: 4rem; text-align:center; text-shadow: 0 0 25px var(--gold);">HAPPY BIRTHDAY LIBUNA!</h1>
+    <div style="display:flex; margin-top: 60px;">
+        <div style="text-align:center;">
+            <div class="profile-aura"><img src="reha.jpeg" class="img-fluid"></div>
+            <p style="font-family:'Pinyon Script'; font-size: 3.5rem; color: var(--gold); margin-top: 15px;">Joyal</p>
+        </div>
+        <div style="text-align:center;">
+            <div class="profile-aura"><img src="jeshma.jpeg" class="img-fluid" style="width:100%; height:120%; object-fit:cover;"></div>
+            <p style="font-family:'Pinyon Script'; font-size: 3.5rem; color: var(--gold); margin-top: 15px;">Lincy</p>
+        </div>
+    </div>
+    <p style="color:white; font-family:'Cinzel Decorative'; margin-top: 50px; letter-spacing: 5px; opacity: 0.6;">MISCHIEF MANAGED</p>
+</div>
+
+<script>
+    /* YELLOW GLITTER CURSOR ENGINE */
+    const canvas = document.getElementById('glitter-canvas');
+    const ctx = canvas.getContext('2d');
+    let sparks = [];
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize); resize();
+
+    class Sparkle {
+        constructor(x, y) {
+            this.x = x; this.y = y;
+            this.size = Math.random() * 5 + 1;
+            this.vx = (Math.random() - 0.5) * 4;
+            this.vy = (Math.random() - 0.5) * 4;
+            this.life = 1;
+        }
+        update() { this.x += this.vx; this.y += this.vy; this.life -= 0.015; }
+        draw() { ctx.globalAlpha = this.life; ctx.fillStyle = "#FFD700"; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI*2); ctx.fill(); }
+    }
+
+    window.addEventListener('mousemove', (e) => { for(let i=0; i<10; i++) sparks.push(new Sparkle(e.clientX, e.clientY)); });
+
+    function animate() {
+        ctx.clearRect(0,0,canvas.width, canvas.height);
+        sparks = sparks.filter(s => s.life > 0);
+        sparks.forEach(s => { s.update(); s.draw(); });
+        requestAnimationFrame(animate);
+    }
+    animate();
+
+    /* NAVIGATION LOGIC */
+    const inputAlohomora = document.getElementById('input-alohomora');
+    const inputRevelio = document.getElementById('input-revelio');
+
+    inputAlohomora.addEventListener('input', (e) => {
+        if(e.target.value.toLowerCase() === 'alohomora') {
+            document.getElementById('door-scene').classList.add('door-open');
+            setTimeout(() => {
+                document.getElementById('door-scene').classList.add('fade-out');
+                setTimeout(() => {
+                    document.getElementById('door-scene').style.display = 'none';
+                    document.getElementById('revelio-scene').style.display = 'flex';
+                }, 1000);
+            }, 2500);
+        }
+    });
+
+    inputRevelio.addEventListener('input', (e) => {
+        if(e.target.value.toLowerCase() === 'revelio') {
+            document.getElementById('revelio-scene').classList.add('fade-out');
+            setTimeout(() => {
+                document.getElementById('revelio-scene').style.display = 'none';
+                document.getElementById('news-scene').style.display = 'flex';
+                setTimeout(() => document.getElementById('paper').classList.add('active'), 100);
+            }, 1200);
+        }
+    });
+
+    function goToButtonPage() {
+        document.getElementById('news-scene').classList.add('fade-out');
+        setTimeout(() => {
+            document.getElementById('news-scene').style.display = 'none';
+            document.getElementById('button-page').style.display = 'flex';
+        }, 1200);
+    }
+
+    function goToPuzzle() {
+        document.getElementById('button-page').classList.add('fade-out');
+        setTimeout(() => {
+            document.getElementById('button-page').style.display = 'none';
+            document.getElementById('puzzle-scene').style.display = 'flex';
+            initPuzzle();
+        }, 1200);
+    }
+
+    /* PUZZLE & COUNTDOWN */
+    const target = "LIBUNA";
+    let progress = "";
+    function initPuzzle() {
+        const grid = document.getElementById('p-grid');
+        "LIBUNA".split('').sort(() => Math.random() - 0.5).forEach(l => {
+            const el = document.createElement('div');
+            el.className = 'p-letter';
+            el.innerText = l;
+            el.onclick = () => {
+                if(target[progress.length] === l) {
+                    progress += l;
+                    el.classList.add('correct-node');
+                    document.getElementById('p-status').innerText = progress.padEnd(6, '_ ').split('').join(' ');
+                    if(progress === target) {
+                        setTimeout(startCountdown, 1000);
+                    }
+                }
+            };
+            grid.appendChild(el);
+        });
+    }
+
+    function startCountdown() {
+        document.getElementById('puzzle-scene').classList.add('fade-out');
+        setTimeout(() => {
+            document.getElementById('puzzle-scene').style.display = 'none';
+            document.getElementById('countdown-scene').style.display = 'flex';
+            runNum(3, () => runNum(2, () => runNum(1, showFinalReveal)));
+        }, 1200);
+    }
+
+    function runNum(n, cb) {
+        const el = document.getElementById('c' + n);
+        el.classList.add('pop-anim');
+        setTimeout(() => { el.classList.remove('pop-anim'); cb(); }, 1100);
+    }
+
+    function showFinalReveal() {
+        document.getElementById('countdown-scene').style.display = 'none';
+        const final = document.getElementById('final-scene');
+        final.style.display = 'flex';
+        setTimeout(() => final.style.opacity = '1', 100);
+    }
+</script>
+
+</body>
+</html>
